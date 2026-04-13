@@ -1,8 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0] - unreleased
 
 - [java/operator] Add `--oAuth2ProxyImage` operator argument to override the full oauth2-proxy image path (defaults to `quay.io/oauth2-proxy/oauth2-proxy`). This enables pulling the image from a private registry in air-gapped or corporate networks, instead of only configuring the tag via `--oAuth2ProxyVersion`.
+- [java/operator] Add OpenShift support with Route-based session routing [#499](https://github.com/eclipse-theia/theia-cloud/pull/499)
+
+### Breaking Changes in 1.3.0
+
+- [java/operator] Ingress and session URL logic extracted from `LazySessionHandler` and `EagerSessionHandler` into the new `SessionRoutingStrategy` interface. Custom operator extensions that override or extend these handlers may need to inject `SessionRoutingStrategy` instead of directly using `IngressPathProvider` and `TheiaCloudIngressUtil`.
+- [java/operator] `TheiaCloudDeploymentUtil.getSessionURL()` methods (which took `IngressPathProvider`) have been removed. Use `SessionRoutingStrategy.getSessionURL()` instead. A new `TheiaCloudDeploymentUtil.extractHost()` utility method is provided.
+- [java/operator, java/service, node/common] The session URL in `SessionStatus.url` (and thus the `/service/session` REST response) now includes the protocol scheme, e.g. `https://ws.example.com/<path>/` instead of `ws.example.com/<path>/`. This is required because OpenShift Routes may be served over `http://` when TLS is disabled. `@eclipse-theiacloud/common` 1.3.0 handles both forms (`launchAndRedirect` only prepends `https://` when the URL does not already start with `http`), but **custom landing pages or tooling that unconditionally prefix the returned URL with `https://` must be updated**, otherwise they will produce `https://https://...`. [#499](https://github.com/eclipse-theia/theia-cloud/pull/499)
 
 ## [1.2.0] - 2026-04-09
 
